@@ -7,6 +7,20 @@
 <a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
 </p>
 
+## Catatan Amplop Wedding
+
+Tamu dapat mengisi nama dan jumlah amplop dari halaman utama tanpa login. Rekap total dan daftar tamu hanya tersedia di dashboard admin pada `/admin`.
+
+### Menjalankan aplikasi
+
+1. Siapkan `.env` dan konfigurasi koneksi database.
+2. Jalankan migrasi: `php artisan migrate`
+3. Buat akun admin secara interaktif: `php artisan admin:create`. Gunakan kata sandi minimal 12 karakter.
+4. Jalankan aplikasi: `php artisan serve`
+5. Buka URL aplikasi untuk input amplop, atau `/admin/login` untuk masuk ke dashboard.
+
+Jangan gunakan akun demo atau kata sandi bawaan. Aplikasi tidak membuat akun admin secara otomatis.
+
 ## About Laravel
 
 Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:

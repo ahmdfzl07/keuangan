@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f8f6f1">
+    <title>Dashboard — Catatan Amplop</title>
+    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+</head>
+<body>
+    <main class="dashboard-page">
+        <nav class="topbar dashboard-topbar">
+            <a class="brand" href="{{ route('dashboard') }}"><span class="brand-mark">H</span><span>hari<span class="brand-light">bahagia</span></span></a>
+            <div class="nav-actions"><span class="admin-greeting">Halo, {{ auth()->user()->name }}</span><form action="{{ route('logout') }}" method="POST">@csrf<button class="admin-link logout-button" type="submit">Keluar <span aria-hidden="true">↗</span></button></form></div>
+        </nav>
+
+        <section class="dashboard-content">
+            <div class="dashboard-heading">
+                <div><span class="eyebrow"><span class="eyebrow-dot"></span> DASHBOARD ADMIN</span><h1>Rekap amplop</h1><p>Semua catatan kebaikan terkumpul di satu tempat.</p></div>
+                <a class="button button-secondary" href="{{ route('home') }}">＋ Catat amplop</a>
+            </div>
+
+            <div class="stats-grid">
+                <article class="stat-card total-card"><span class="stat-label">TOTAL AMPLOP</span><span class="stat-value">Rp {{ number_format($total, 0, ',', '.') }}</span><span class="stat-caption">Jumlah keseluruhan amplop tercatat</span><span class="stat-decoration" aria-hidden="true">✳</span></article>
+                <article class="stat-card"><span class="stat-label">JUMLAH TAMU</span><span class="stat-value">{{ number_format($guestCount, 0, ',', '.') }} <small>tamu</small></span><span class="stat-caption">Catatan amplop yang diterima</span><span class="stat-decoration stat-decoration-soft" aria-hidden="true">♡</span></article>
+            </div>
+
+            <section class="records-card">
+                <div class="records-heading"><div><h2>Catatan tamu</h2><p>Entri terbaru ditampilkan lebih dahulu.</p></div><span class="record-count">{{ number_format($guestCount, 0, ',', '.') }} catatan</span></div>
+                @if ($envelopes->isEmpty())
+                    <div class="empty-state"><span aria-hidden="true">♡</span><h3>Belum ada catatan</h3><p>Catatan amplop yang dikirim tamu akan muncul di sini.</p><a href="{{ route('home') }}">Buka formulir input →</a></div>
+                @else
+                    <div class="table-wrap">
+                        <table>
+                            <thead><tr><th>NO.</th><th>NAMA TAMU</th><th>JUMLAH</th><th>WAKTU DICATAT</th></tr></thead>
+                            <tbody>
+                                @foreach ($envelopes as $index => $envelope)
+                                    <tr><td class="row-number">{{ str_pad((string) ($envelopes->firstItem() + $index), 2, '0', STR_PAD_LEFT) }}</td><td class="guest-cell"><span class="guest-avatar">{{ mb_strtoupper(mb_substr($envelope->guest_name, 0, 1)) }}</span>{{ $envelope->guest_name }}</td><td class="amount-cell">Rp {{ number_format($envelope->amount, 0, ',', '.') }}</td><td class="date-cell">{{ $envelope->created_at->format('d M Y, H:i') }}</td></tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                    @if ($envelopes->hasPages())
+                        <div class="pagination">{{ $envelopes->links() }}</div>
+                    @endif
+                @endif
+            </section>
+            <p class="dashboard-footnote">Data ini hanya dapat dilihat setelah admin masuk.</p>
+        </section>
+    </main>
+</body>
+</html>
