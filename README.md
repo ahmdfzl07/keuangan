@@ -10,6 +10,7 @@
 ## Catatan Amplop Wedding
 
 Tamu dapat mengisi nama dan jumlah amplop dari halaman utama tanpa login. Rekap total dan daftar tamu hanya tersedia di dashboard admin pada `/admin`.
+Admin dapat mengunduh semua catatan sebagai workbook Excel `.xlsx` dari tombol **Export Excel** di dashboard.
 
 ### Menjalankan aplikasi
 

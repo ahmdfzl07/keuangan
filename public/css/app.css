@@ -90,6 +90,7 @@ select.category-select:invalid { color: #b6b4ad; }
 .dashboard-heading { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 30px; }
 .dashboard-heading h1 { margin: 12px 0 6px; font-size: 38px; }
 .dashboard-heading p, .records-heading p { margin: 0; color: #85847b; font-size: 12px; }
+.dashboard-actions { display: flex; gap: 8px; }
 .button-secondary { border: 1px solid #dfe4da; color: var(--green-dark); background: #f3f5f0; }
 .button-secondary:hover { background: #e9eee5; }
 .stats-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 16px; margin-bottom: 22px; }
@@ -149,7 +150,8 @@ td { padding: 13px 20px; border-top: 1px solid #f1f0eb; color: #5a5a53; font-siz
     .dashboard-heading { align-items: flex-start; gap: 15px; }
     .dashboard-heading h1 { font-size: 32px; }
     .dashboard-heading p { max-width: 240px; line-height: 1.6; }
-    .dashboard-heading > .button { min-height: 38px; gap: 5px; padding: 0 10px; font-size: 10px; white-space: nowrap; }
+    .dashboard-actions { flex-direction: column; }
+    .dashboard-actions .button { min-height: 38px; gap: 5px; padding: 0 10px; font-size: 10px; white-space: nowrap; }
     .stats-grid { grid-template-columns: 1fr; gap: 11px; }
     .stat-card { min-height: 123px; padding: 20px; }
     .records-heading { padding: 15px; }

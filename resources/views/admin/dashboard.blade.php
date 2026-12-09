@@ -17,7 +17,10 @@
         <section class="dashboard-content">
             <div class="dashboard-heading">
                 <div><span class="eyebrow"><span class="eyebrow-dot"></span> DASHBOARD ADMIN</span><h1>Rekap amplop</h1><p>Semua catatan kebaikan terkumpul di satu tempat.</p></div>
-                <a class="button button-secondary" href="{{ route('home') }}">＋ Catat amplop</a>
+                <div class="dashboard-actions">
+                    <a class="button button-secondary" href="{{ route('envelopes.export') }}">↓ Export Excel</a>
+                    <a class="button button-secondary" href="{{ route('home') }}">＋ Catat amplop</a>
+                </div>
             </div>
 
             <div class="stats-grid">

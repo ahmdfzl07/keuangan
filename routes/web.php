@@ -3,6 +3,7 @@
 use App\Http\Controllers\AdminAuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EnvelopeController;
+use App\Http\Controllers\EnvelopeExportController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [EnvelopeController::class, 'index'])->name('home');
@@ -15,5 +16,6 @@ Route::middleware('guest')->group(function () {
 
 Route::middleware('auth')->prefix('admin')->group(function () {
     Route::get('/', DashboardController::class)->name('dashboard');
+    Route::get('/export', EnvelopeExportController::class)->name('envelopes.export');
     Route::post('/logout', [AdminAuthController::class, 'destroy'])->name('logout');
 });

@@ -5,6 +5,8 @@ namespace Tests\Feature;
 use App\Models\Envelope;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PhpOffice\PhpSpreadsheet\Cell\DataType;
+use PhpOffice\PhpSpreadsheet\IOFactory;
 use Tests\TestCase;
 
 class EnvelopeWorkflowTest extends TestCase
@@ -91,6 +93,50 @@ class EnvelopeWorkflowTest extends TestCase
             ->assertRedirect(route('home'));
 
         $this->assertGuest();
+    }
+
+    public function test_only_an_admin_can_download_an_excel_workbook_with_all_envelopes(): void
+    {
+        $this->get(route('envelopes.export'))
+            ->assertRedirect(route('login'));
+
+        for ($number = 1; $number <= 16; $number++) {
+            Envelope::create([
+                'guest_name' => 'Tamu '.$number,
+                'guest_category' => 'suami',
+                'amount' => 1000,
+            ]);
+        }
+
+        Envelope::create([
+            'guest_name' => '=HYPERLINK("https://example.com")',
+            'guest_category' => 'istri',
+            'amount' => 5000,
+        ]);
+
+        $response = $this->actingAs(User::factory()->create())
+            ->get(route('envelopes.export'));
+
+        $response->assertOk()
+            ->assertHeader('content-type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+
+        $content = $response->streamedContent();
+        $this->assertStringStartsWith('PK', $content);
+
+        $temporaryFile = tempnam(sys_get_temp_dir(), 'envelope-export-');
+
+        try {
+            file_put_contents($temporaryFile, $content);
+            $sheet = IOFactory::load($temporaryFile)->getActiveSheet();
+
+            $this->assertSame('Nama Tamu', $sheet->getCell('B1')->getValue());
+            $this->assertSame('Tamu 16', $sheet->getCell('B17')->getValue());
+            $this->assertSame('=HYPERLINK("https://example.com")', $sheet->getCell('B18')->getValue());
+            $this->assertSame(DataType::TYPE_STRING, $sheet->getCell('B18')->getDataType());
+            $this->assertSame(21000, $sheet->getCell('D19')->getValue());
+        } finally {
+            unlink($temporaryFile);
+        }
     }
 
     public function test_database_seeding_does_not_create_a_default_admin_account(): void
