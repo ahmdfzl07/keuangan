@@ -25,7 +25,7 @@
             <div class="form-card">
                 <div class="card-heading">
                     <span class="card-icon" aria-hidden="true">✳</span>
-                    <div><span class="card-kicker">BUKU TAMU DIGITAL</span><h2>Catat amplop Aji Carol</h2></div>
+                    <div><span class="card-kicker">BUKU TAMU DIGITAL</span><h2>Catat amplop GUA And Bini</h2></div>
                 </div>
 
                 @if (session('success'))
@@ -38,10 +38,19 @@
                     <input id="guest_name" name="guest_name" type="text" value="{{ old('guest_name') }}" placeholder="Nama lengkap" maxlength="120" autocomplete="name" required>
                     @error('guest_name')<p class="field-error">{{ $message }}</p>@enderror
 
+                    <label for="guest_category">Kategori tamu</label>
+                    <select id="guest_category" name="guest_category" class="category-select" required>
+                        <option value="" disabled @selected(old('guest_category') === null)>Pilih kategori</option>
+                        @foreach (\App\Models\Envelope::CATEGORIES as $value => $label)
+                            <option value="{{ $value }}" @selected(old('guest_category') === $value)>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                    @error('guest_category')<p class="field-error">{{ $message }}</p>@enderror
+
                     <label for="amount">Jumlah uang</label>
-                    <div class="amount-field"><span>Rp</span><input id="amount" name="amount" type="number" value="{{ old('amount') }}" placeholder="Contoh: 500000" min="1" max="1000000000" step="1" inputmode="numeric" required></div>
+                    <div class="amount-field"><span>Rp</span><input id="amount" name="amount" type="text" value="{{ old('amount') }}" placeholder="Contoh: 500.000" inputmode="numeric" pattern="[0-9.]*" autocomplete="off" aria-describedby="amount-hint" required></div>
                     @error('amount')<p class="field-error">{{ $message }}</p>@enderror
-                    <p class="field-hint">Masukkan jumlah dalam rupiah, tanpa titik atau koma.</p>
+                    <p id="amount-hint" class="field-hint">Titik pemisah ribuan akan ditambahkan otomatis.</p>
 
                     <button class="button button-primary submit-button" type="submit">Simpan catatan <span aria-hidden="true">→</span></button>
                 </form>
@@ -51,5 +60,32 @@
 
         {{-- <footer class="public-footer"><span>Dengan cinta, terima kasih banyak.</span><span>♥ &nbsp; Hari yang tak terlupakan</span></footer> --}}
     </main>
+    <script>
+        const amountInput = document.getElementById('amount');
+
+        amountInput.addEventListener('input', () => {
+            const cursorPosition = amountInput.selectionStart ?? amountInput.value.length;
+            const digitsBeforeCursor = amountInput.value.slice(0, cursorPosition).replace(/\D/g, '').length;
+            const digits = amountInput.value.replace(/\D/g, '');
+            const formatted = digits.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+
+            amountInput.value = formatted;
+
+            let nextCursorPosition = 0;
+            let digitsSeen = 0;
+
+            while (nextCursorPosition < formatted.length && digitsSeen < digitsBeforeCursor) {
+                if (/\d/.test(formatted[nextCursorPosition])) {
+                    digitsSeen++;
+                }
+
+                nextCursorPosition++;
+            }
+
+            amountInput.setSelectionRange(nextCursorPosition, nextCursorPosition);
+        });
+
+        amountInput.dispatchEvent(new Event('input'));
+    </script>
 </body>
 </html>

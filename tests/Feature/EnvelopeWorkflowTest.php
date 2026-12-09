@@ -16,12 +16,16 @@ class EnvelopeWorkflowTest extends TestCase
         $this->get(route('home'))
             ->assertOk()
             ->assertSee('Nama tamu')
+            ->assertSee('Kategori tamu')
+            ->assertSee('Orang Tua Istri')
             ->assertSee('Jumlah uang')
+            ->assertSee('placeholder="Contoh: 500.000"', false)
             ->assertSee(route('login'));
 
         $response = $this->post(route('envelopes.store'), [
             'guest_name' => 'Tamu Undangan',
-            'amount' => 500000,
+            'guest_category' => 'orang_tua_istri',
+            'amount' => '1.250.000',
         ]);
 
         $response->assertRedirect(route('home'));
@@ -29,7 +33,8 @@ class EnvelopeWorkflowTest extends TestCase
         $response->assertDontSee('Tamu Undangan');
         $this->assertDatabaseHas('envelopes', [
             'guest_name' => 'Tamu Undangan',
-            'amount' => 500000,
+            'guest_category' => 'orang_tua_istri',
+            'amount' => 1250000,
         ]);
     }
 
@@ -37,17 +42,22 @@ class EnvelopeWorkflowTest extends TestCase
     {
         $response = $this->from(route('home'))->post(route('envelopes.store'), [
             'guest_name' => 'Tamu Undangan',
-            'amount' => 0,
+            'guest_category' => 'kategori_tidak_valid',
+            'amount' => '500.00',
         ]);
 
         $response->assertRedirect(route('home'));
-        $response->assertSessionHasErrors('amount');
+        $response->assertSessionHasErrors(['amount', 'guest_category']);
         $this->assertDatabaseCount('envelopes', 0);
     }
 
     public function test_only_an_authenticated_admin_can_view_the_total_and_guest_records(): void
     {
-        Envelope::create(['guest_name' => 'Tamu Rahasia', 'amount' => 250000]);
+        Envelope::create([
+            'guest_name' => 'Tamu Rahasia',
+            'guest_category' => 'istri',
+            'amount' => 250000,
+        ]);
 
         $this->get(route('dashboard'))
             ->assertRedirect(route('login'));
@@ -59,7 +69,8 @@ class EnvelopeWorkflowTest extends TestCase
             ->get(route('dashboard'))
             ->assertOk()
             ->assertSee('Rp 250.000')
-            ->assertSee('Tamu Rahasia');
+            ->assertSee('Tamu Rahasia')
+            ->assertSee('Istri');
     }
 
     public function test_admin_can_log_in_and_log_out(): void

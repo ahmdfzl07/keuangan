@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#f8f6f1">
-    <title>Dashboard — Catatan Amplop</title>
+    <title>Dashboard — Catatan Amplop Salll</title>
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
 </head>
 <body>
@@ -32,10 +32,10 @@
                 @else
                     <div class="table-wrap">
                         <table>
-                            <thead><tr><th>NO.</th><th>NAMA TAMU</th><th>JUMLAH</th><th>WAKTU DICATAT</th></tr></thead>
+                            <thead><tr><th>NO.</th><th>NAMA TAMU</th><th>KATEGORI</th><th>JUMLAH</th><th>WAKTU DICATAT</th></tr></thead>
                             <tbody>
                                 @foreach ($envelopes as $index => $envelope)
-                                    <tr><td class="row-number">{{ str_pad((string) ($envelopes->firstItem() + $index), 2, '0', STR_PAD_LEFT) }}</td><td class="guest-cell"><span class="guest-avatar">{{ mb_strtoupper(mb_substr($envelope->guest_name, 0, 1)) }}</span>{{ $envelope->guest_name }}</td><td class="amount-cell">Rp {{ number_format($envelope->amount, 0, ',', '.') }}</td><td class="date-cell">{{ $envelope->created_at->format('d M Y, H:i') }}</td></tr>
+                                    <tr><td class="row-number">{{ str_pad((string) ($envelopes->firstItem() + $index), 2, '0', STR_PAD_LEFT) }}</td><td class="guest-cell"><span class="guest-avatar">{{ mb_strtoupper(mb_substr($envelope->guest_name, 0, 1)) }}</span>{{ $envelope->guest_name }}</td><td>{{ \App\Models\Envelope::CATEGORIES[$envelope->guest_category] ?? 'Belum dikategorikan' }}</td><td class="amount-cell">Rp {{ number_format($envelope->amount, 0, ',', '.') }}</td><td class="date-cell">{{ $envelope->created_at->format('d M Y, H:i') }}</td></tr>
                                 @endforeach
                             </tbody>
                         </table>

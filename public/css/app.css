@@ -21,7 +21,7 @@
 * { box-sizing: border-box; }
 body { margin: 0; min-width: 320px; min-height: 100vh; background: #f8f6f1; }
 a { color: inherit; text-decoration: none; }
-button, input { font: inherit; }
+button, input, select { font: inherit; }
 .public-page, .dashboard-page { max-width: 1200px; margin: 0 auto; padding: 0 64px; }
 .topbar { height: 91px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); }
 .brand { display: inline-flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 700; letter-spacing: -.5px; }
@@ -47,9 +47,10 @@ button, input { font: inherit; }
 .card-kicker { font-size: 9px; letter-spacing: 1.35px; }
 .card-heading h2 { margin: 4px 0 0; font: 500 22px var(--serif); }
 label { display: block; margin: 0 0 8px; color: #51514b; font-size: 12px; font-weight: 600; }
-input { width: 100%; height: 46px; padding: 0 13px; border: 1px solid #e8e7e1; border-radius: 4px; outline: none; color: var(--ink); background: #fff; font-size: 12px; transition: border-color .2s, box-shadow .2s; }
+input, select { width: 100%; height: 46px; padding: 0 13px; border: 1px solid #e8e7e1; border-radius: 4px; outline: none; color: var(--ink); background: #fff; font-size: 12px; transition: border-color .2s, box-shadow .2s; }
 input::placeholder { color: #b6b4ad; }
-input:focus { border-color: #839680; box-shadow: 0 0 0 3px rgb(86 113 92 / 10%); }
+input:focus, select:focus { border-color: #839680; box-shadow: 0 0 0 3px rgb(86 113 92 / 10%); }
+select.category-select:invalid { color: #b6b4ad; }
 .form-card form > label:not(:first-child), .login-card form > label:not(:first-child) { margin-top: 19px; }
 .amount-field { position: relative; }
 .amount-field > span { position: absolute; top: 50%; left: 13px; z-index: 1; color: #8d8c83; font-size: 12px; transform: translateY(-50%); }

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Envelope;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class EnvelopeController extends Controller
@@ -16,8 +17,15 @@ class EnvelopeController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
+        $amount = $request->input('amount');
+
+        if (is_string($amount) && preg_match('/\A\d{1,3}(?:\.\d{3})+\z/', $amount) === 1) {
+            $request->merge(['amount' => str_replace('.', '', $amount)]);
+        }
+
         $validated = $request->validate([
             'guest_name' => ['required', 'string', 'max:120'],
+            'guest_category' => ['required', Rule::in(array_keys(Envelope::CATEGORIES))],
             'amount' => ['required', 'integer', 'min:1', 'max:1000000000'],
         ]);
 
