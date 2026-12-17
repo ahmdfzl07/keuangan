@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Envelope;
 use App\Models\User;
+use Illuminate\Support\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\IOFactory;
@@ -19,14 +20,14 @@ class EnvelopeWorkflowTest extends TestCase
             ->assertOk()
             ->assertSee('Nama tamu')
             ->assertSee('Kategori tamu')
-            ->assertSee('Orang Tua Istri')
+            ->assertSee('Orang Tua carol')
             ->assertSee('Jumlah uang')
             ->assertSee('placeholder="Contoh: 500.000"', false)
             ->assertSee(route('login'));
 
         $response = $this->post(route('envelopes.store'), [
             'guest_name' => 'Tamu Undangan',
-            'guest_category' => 'orang_tua_istri',
+            'guest_category' => 'orang_tua_carol',
             'amount' => '1.250.000',
         ]);
 
@@ -35,7 +36,7 @@ class EnvelopeWorkflowTest extends TestCase
         $response->assertDontSee('Tamu Undangan');
         $this->assertDatabaseHas('envelopes', [
             'guest_name' => 'Tamu Undangan',
-            'guest_category' => 'orang_tua_istri',
+            'guest_category' => 'orang_tua_carol',
             'amount' => 1250000,
         ]);
     }
@@ -53,11 +54,29 @@ class EnvelopeWorkflowTest extends TestCase
         $this->assertDatabaseCount('envelopes', 0);
     }
 
+    public function test_a_guest_can_save_a_gift_without_entering_an_amount(): void
+    {
+        $this->post(route('envelopes.store'), [
+            'guest_name' => 'Tamu Memberi Kado',
+            'guest_category' => 'aji',
+            'is_gift' => '1',
+        ])
+            ->assertRedirect(route('home'))
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseHas('envelopes', [
+            'guest_name' => 'Tamu Memberi Kado',
+            'guest_category' => 'aji',
+            'is_gift' => true,
+            'amount' => null,
+        ]);
+    }
+
     public function test_only_an_authenticated_admin_can_view_the_total_and_guest_records(): void
     {
         Envelope::create([
             'guest_name' => 'Tamu Rahasia',
-            'guest_category' => 'istri',
+            'guest_category' => 'carol',
             'amount' => 250000,
         ]);
 
@@ -72,7 +91,7 @@ class EnvelopeWorkflowTest extends TestCase
             ->assertOk()
             ->assertSee('Rp 250.000')
             ->assertSee('Tamu Rahasia')
-            ->assertSee('Istri');
+            ->assertSee('carol');
     }
 
     public function test_admin_can_log_in_and_log_out(): void
@@ -103,14 +122,14 @@ class EnvelopeWorkflowTest extends TestCase
         for ($number = 1; $number <= 16; $number++) {
             Envelope::create([
                 'guest_name' => 'Tamu '.$number,
-                'guest_category' => 'suami',
+                'guest_category' => 'aji',
                 'amount' => 1000,
             ]);
         }
 
         Envelope::create([
             'guest_name' => '=HYPERLINK("https://example.com")',
-            'guest_category' => 'istri',
+            'guest_category' => 'carol',
             'amount' => 5000,
         ]);
 
@@ -134,6 +153,59 @@ class EnvelopeWorkflowTest extends TestCase
             $this->assertSame('=HYPERLINK("https://example.com")', $sheet->getCell('B18')->getValue());
             $this->assertSame(DataType::TYPE_STRING, $sheet->getCell('B18')->getDataType());
             $this->assertSame(21000, $sheet->getCell('D19')->getValue());
+        } finally {
+            unlink($temporaryFile);
+        }
+    }
+
+    public function test_dashboard_filters_also_limit_the_export_and_summary(): void
+    {
+        Envelope::create([
+            'guest_name' => 'Sari Hari Ini',
+            'guest_category' => 'istri',
+            'amount' => 25000,
+        ]);
+        $older = Envelope::create([
+            'guest_name' => 'Sari Kemarin',
+            'guest_category' => 'istri',
+            'amount' => 50000,
+        ]);
+        $older->forceFill(['created_at' => Carbon::today()->subDay()])->saveQuietly();
+        Envelope::create([
+            'guest_name' => 'Tamu Lain',
+            'guest_category' => 'aji',
+            'amount' => 75000,
+        ]);
+
+        $filters = [
+            'search' => 'Sari',
+            'category' => 'carol',
+            'from' => Carbon::today()->toDateString(),
+            'to' => Carbon::today()->toDateString(),
+        ];
+        $admin = User::factory()->create();
+
+        $this->actingAs($admin)
+            ->get(route('dashboard', $filters))
+            ->assertOk()
+            ->assertSee('Sari Hari Ini')
+            ->assertDontSee('Sari Kemarin')
+            ->assertDontSee('Tamu Lain')
+            ->assertSee('Rp 25.000')
+            ->assertSee(route('envelopes.export', $filters));
+
+        $response = $this->get(route('envelopes.export', $filters));
+        $response->assertOk();
+
+        $temporaryFile = tempnam(sys_get_temp_dir(), 'envelope-filtered-export-');
+
+        try {
+            file_put_contents($temporaryFile, $response->streamedContent());
+            $sheet = IOFactory::load($temporaryFile)->getActiveSheet();
+
+            $this->assertSame('Sari Hari Ini', $sheet->getCell('B2')->getValue());
+            $this->assertSame('TOTAL', $sheet->getCell('A3')->getValue());
+            $this->assertSame(25000, $sheet->getCell('D3')->getValue());
         } finally {
             unlink($temporaryFile);
         }

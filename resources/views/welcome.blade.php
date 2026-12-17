@@ -47,10 +47,24 @@
                     </select>
                     @error('guest_category')<p class="field-error">{{ $message }}</p>@enderror
 
-                    <label for="amount">Jumlah uang</label>
-                    <div class="amount-field"><span>Rp</span><input id="amount" name="amount" type="text" value="{{ old('amount') }}" placeholder="Contoh: 500.000" inputmode="numeric" pattern="[0-9.]*" autocomplete="off" aria-describedby="amount-hint" required></div>
-                    @error('amount')<p class="field-error">{{ $message }}</p>@enderror
-                    <p id="amount-hint" class="field-hint">Titik pemisah ribuan akan ditambahkan otomatis.</p>
+                    <fieldset class="gift-fieldset">
+                        <legend>Jenis pemberian</legend>
+                        <label class="gift-option">
+                            <input type="radio" name="is_gift" value="0" @checked(! old('is_gift'))>
+                            <span>Amplop / Uang</span>
+                        </label>
+                        <label class="gift-option">
+                            <input type="radio" name="is_gift" value="1" @checked(old('is_gift') == 1)>
+                            <span>Kado</span>
+                        </label>
+                    </fieldset>
+
+                    <div id="amount-section">
+                        <label for="amount">Jumlah uang</label>
+                        <div class="amount-field"><span>Rp</span><input id="amount" name="amount" type="text" value="{{ old('amount') }}" placeholder="Contoh: 500.000" inputmode="numeric" pattern="[0-9.]*" autocomplete="off" aria-describedby="amount-hint"></div>
+                        @error('amount')<p class="field-error">{{ $message }}</p>@enderror
+                        <p id="amount-hint" class="field-hint">Titik pemisah ribuan akan ditambahkan otomatis.</p>
+                    </div>
 
                     <button class="button button-primary submit-button" type="submit">Simpan catatan <span aria-hidden="true">→</span></button>
                 </form>
@@ -62,8 +76,10 @@
     </main>
     <script>
         const amountInput = document.getElementById('amount');
+        const amountSection = document.getElementById('amount-section');
+        const giftOptions = document.querySelectorAll('input[name="is_gift"]');
 
-        amountInput.addEventListener('input', () => {
+        amountInput?.addEventListener('input', () => {
             const cursorPosition = amountInput.selectionStart ?? amountInput.value.length;
             const digitsBeforeCursor = amountInput.value.slice(0, cursorPosition).replace(/\D/g, '').length;
             const digits = amountInput.value.replace(/\D/g, '');
@@ -85,7 +101,17 @@
             amountInput.setSelectionRange(nextCursorPosition, nextCursorPosition);
         });
 
-        amountInput.dispatchEvent(new Event('input'));
+        amountInput?.dispatchEvent(new Event('input'));
+
+        function toggleAmountField() {
+            const isGift = document.querySelector('input[name="is_gift"]:checked')?.value === '1';
+            amountSection.hidden = isGift;
+            amountInput.required = !isGift;
+            if (isGift) amountInput.value = '';
+        }
+
+        giftOptions.forEach((option) => option.addEventListener('change', toggleAmountField));
+        toggleAmountField();
     </script>
 </body>
 </html>

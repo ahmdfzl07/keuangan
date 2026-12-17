@@ -18,7 +18,7 @@
             <div class="dashboard-heading">
                 <div><span class="eyebrow"><span class="eyebrow-dot"></span> DASHBOARD ADMIN</span><h1>Rekap amplop</h1><p>Semua catatan kebaikan terkumpul di satu tempat.</p></div>
                 <div class="dashboard-actions">
-                    <a class="button button-secondary" href="{{ route('envelopes.export') }}">↓ Export Excel</a>
+                    <a class="button button-secondary" href="{{ route('envelopes.export', $filters) }}">↓ Export Excel</a>
                     <a class="button button-secondary" href="{{ route('home') }}">＋ Catat amplop</a>
                 </div>
             </div>
@@ -30,15 +30,42 @@
 
             <section class="records-card">
                 <div class="records-heading"><div><h2>Catatan tamu</h2><p>Entri terbaru ditampilkan lebih dahulu.</p></div><span class="record-count">{{ number_format($guestCount, 0, ',', '.') }} catatan</span></div>
+                <form class="dashboard-filters" action="{{ route('dashboard') }}" method="GET">
+                    <div class="filter-field filter-search">
+                        <label for="search">Nama tamu</label>
+                        <input id="search" name="search" type="search" value="{{ $filters['search'] ?? '' }}" placeholder="Cari nama tamu">
+                    </div>
+                    <div class="filter-field">
+                        <label for="category">Kategori</label>
+                        <select id="category" name="category">
+                            <option value="">Semua kategori</option>
+                            @foreach (\App\Models\Envelope::CATEGORIES as $value => $label)
+                                <option value="{{ $value }}" @selected(($filters['category'] ?? '') === $value)>{{ $label }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="filter-field">
+                        <label for="from">Dari tanggal</label>
+                        <input id="from" name="from" type="date" value="{{ $filters['from'] ?? '' }}">
+                    </div>
+                    <div class="filter-field">
+                        <label for="to">Sampai tanggal</label>
+                        <input id="to" name="to" type="date" value="{{ $filters['to'] ?? '' }}">
+                    </div>
+                    <div class="filter-actions">
+                        <button class="button button-secondary" type="submit">Terapkan</button>
+                        <a class="filter-reset" href="{{ route('dashboard') }}">Reset</a>
+                    </div>
+                </form>
                 @if ($envelopes->isEmpty())
-                    <div class="empty-state"><span aria-hidden="true">♡</span><h3>Belum ada catatan</h3><p>Catatan amplop yang dikirim tamu akan muncul di sini.</p><a href="{{ route('home') }}">Buka formulir input →</a></div>
+                    <div class="empty-state"><span aria-hidden="true">♡</span><h3>{{ $guestCount === 0 && count($filters) > 0 ? 'Tidak ada catatan yang cocok' : 'Belum ada catatan' }}</h3><p>{{ $guestCount === 0 && count($filters) > 0 ? 'Coba ubah atau reset filter yang dipilih.' : 'Catatan amplop yang dikirim tamu akan muncul di sini.' }}</p>@if ($guestCount === 0 && count($filters) === 0)<a href="{{ route('home') }}">Buka formulir input →</a>@endif</div>
                 @else
                     <div class="table-wrap">
                         <table>
                             <thead><tr><th>NO.</th><th>NAMA TAMU</th><th>KATEGORI</th><th>JUMLAH</th><th>WAKTU DICATAT</th></tr></thead>
                             <tbody>
                                 @foreach ($envelopes as $index => $envelope)
-                                    <tr><td class="row-number">{{ str_pad((string) ($envelopes->firstItem() + $index), 2, '0', STR_PAD_LEFT) }}</td><td class="guest-cell"><span class="guest-avatar">{{ mb_strtoupper(mb_substr($envelope->guest_name, 0, 1)) }}</span>{{ $envelope->guest_name }}</td><td>{{ \App\Models\Envelope::CATEGORIES[$envelope->guest_category] ?? 'Belum dikategorikan' }}</td><td class="amount-cell">Rp {{ number_format($envelope->amount, 0, ',', '.') }}</td><td class="date-cell">{{ $envelope->created_at->format('d M Y, H:i') }}</td></tr>
+                                    <tr><td class="row-number">{{ str_pad((string) ($envelopes->firstItem() + $index), 2, '0', STR_PAD_LEFT) }}</td><td class="guest-cell"><span class="guest-avatar">{{ mb_strtoupper(mb_substr($envelope->guest_name, 0, 1)) }}</span>{{ $envelope->guest_name }}</td><td>{{ \App\Models\Envelope::CATEGORIES[$envelope->guest_category] ?? 'Belum dikategorikan' }}</td><td class="amount-cell">{{ $envelope->is_gift ? 'Kado' : 'Rp '.number_format($envelope->amount, 0, ',', '.') }}</td><td class="date-cell">{{ $envelope->created_at->format('d M Y, H:i') }}</td></tr>
                                 @endforeach
                             </tbody>
                         </table>

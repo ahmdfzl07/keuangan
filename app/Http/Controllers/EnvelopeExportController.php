@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\EnvelopeFilterRequest;
 use App\Models\Envelope;
 use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
@@ -10,15 +11,16 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class EnvelopeExportController extends Controller
 {
-    public function __invoke(): StreamedResponse
+    public function __invoke(EnvelopeFilterRequest $request): StreamedResponse
     {
+        $query = Envelope::query()->applyFilters($request->validated());
         $spreadsheet = new Spreadsheet;
         $sheet = $spreadsheet->getActiveSheet();
         $sheet->setTitle('Rekap Amplop');
-        $sheet->fromArray([['No.', 'Nama Tamu', 'Kategori', 'Jumlah (Rp)', 'Waktu Dicatat']], null, 'A1');
+        $sheet->fromArray([['No.', 'Nama Tamu', 'Kategori', 'Jumlah / Jenis', 'Waktu Dicatat']], null, 'A1');
 
         $row = 2;
-        foreach (Envelope::query()->orderBy('id')->cursor() as $envelope) {
+        foreach ((clone $query)->orderBy('id')->cursor() as $envelope) {
             $sheet->setCellValue('A'.$row, $row - 1);
             $sheet->setCellValueExplicit('B'.$row, $envelope->guest_name, DataType::TYPE_STRING);
             $sheet->setCellValueExplicit(
@@ -26,14 +28,18 @@ class EnvelopeExportController extends Controller
                 Envelope::CATEGORIES[$envelope->guest_category] ?? 'Belum dikategorikan',
                 DataType::TYPE_STRING,
             );
-            $sheet->setCellValue('D'.$row, $envelope->amount);
+            if ($envelope->is_gift) {
+                $sheet->setCellValueExplicit('D'.$row, 'Kado', DataType::TYPE_STRING);
+            } else {
+                $sheet->setCellValue('D'.$row, $envelope->amount);
+            }
             $sheet->setCellValue('E'.$row, $envelope->created_at?->format('Y-m-d H:i:s') ?? '');
             $row++;
         }
 
         $lastDataRow = $row - 1;
         $sheet->setCellValue('A'.$row, 'TOTAL');
-        $sheet->setCellValue('D'.$row, Envelope::sum('amount'));
+        $sheet->setCellValue('D'.$row, (clone $query)->sum('amount'));
         $sheet->getStyle('A'.$row.':E'.$row)->getFont()->setBold(true);
 
         $sheet->getStyle('A1:E1')->applyFromArray([
